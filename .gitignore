@@ -1,0 +1,7 @@
+/target/
+# Ranked site lists (scripts/fetch-lists.sh): never committed.
+/data/
+# Lab output.
+lab/APPLY-LAB.md
+lab/fingerprint/
+__pycache__/

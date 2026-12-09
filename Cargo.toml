@@ -1,0 +1,12 @@
+[workspace]
+members = ["crates/pqdoctor", "crates/pqdoctor-wasm"]
+resolver = "2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+# Unwind, not abort (PQD-1653): with abort, a panic in one host's check of a scan would end the
+# whole process; with unwind, scan.rs's catch_unwind keeps it to that host.
+panic = "unwind"
+strip = true

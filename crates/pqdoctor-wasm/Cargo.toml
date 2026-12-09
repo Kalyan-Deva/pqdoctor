@@ -1,0 +1,17 @@
+[package]
+name = "pqdoctor-wasm"
+version = "0.1.0"
+description = "pqdoctor's diagnosis engine as a dependency-free WebAssembly module (JSON in, JSON out)"
+license = "Apache-2.0"
+repository = "https://github.com/Kalyan-Deva/pqdoctor"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# No "trust": the Worker never validates chains, and the module stays small.
+pqdoctor = { path = "../pqdoctor", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
