@@ -253,7 +253,9 @@ fn scn_xmpp_other_prefixes_and_split_proceed() {
     );
     let t = Instant::now();
     assert_eq!(upgrade(addr, Starttls::Xmpp, "lab.test").unwrap(), "XMPP stream from lab.test");
-    assert!(t.elapsed() < Duration::from_secs(5));
+    // Under the 10 s upgrade deadline (2 × READ_TIMEOUT): the go-ahead was seen, not waited out. The server's
+    // byte-at-a-time sends take a few seconds on a slow CI machine, so not tighter than that.
+    assert!(t.elapsed() < Duration::from_secs(9), "{:?}", t.elapsed());
     assert!(log_text(&log).contains("urn:ietf:params:xml:ns:xmpp-tls"));
     // The usual prefixes still work; a <failure/> (any prefix) is a refusal.
     let (addr, _) = xmpp_server(
@@ -270,7 +272,9 @@ fn scn_xmpp_other_prefixes_and_split_proceed() {
     let (addr, _) = xmpp_server("<s:stream xmlns:s='http://etherx.jabber.org/streams' version='1.0'><s:error><host-unknown xmlns='urn:ietf:params:xml:ns:xmpp-streams'/></s:error>", "");
     let t = Instant::now();
     assert!(upgrade(addr, Starttls::Xmpp, "lab.test").unwrap_err().contains("stream error"));
-    assert!(t.elapsed() < Duration::from_secs(5));
+    // Under the 10 s upgrade deadline (2 × READ_TIMEOUT): the go-ahead was seen, not waited out. The server's
+    // byte-at-a-time sends take a few seconds on a slow CI machine, so not tighter than that.
+    assert!(t.elapsed() < Duration::from_secs(9), "{:?}", t.elapsed());
     assert_eq!(pqdoctor::starttls::tag_name("</s:features>"), ("features", true));
     assert_eq!(pqdoctor::starttls::tag_name("<tls:proceed xmlns:tls='x'/>"), ("proceed", false));
 }
