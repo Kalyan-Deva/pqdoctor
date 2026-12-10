@@ -75,7 +75,7 @@ jobs:
           path: dist
           merge-multiple: true
       - run: cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: "dist/*.tar.gz, dist/*.zip"
       - name: Draft release with this version's changelog section
