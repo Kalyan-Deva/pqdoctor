@@ -1,11 +1,22 @@
 version: 2
 updates:
+  # Security alerts still open their own pull requests. Routine updates come as one grouped pull
+  # request a week. Major versions of crates are left out: in crypto crates they can change what
+  # pqdoctor sends on the wire, so they're done by hand with the golden ClientHello tests.
   - package-ecosystem: cargo
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    groups:
+      cargo:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
