@@ -28,7 +28,7 @@ jobs:
       # One self-contained file on Windows: no Visual C++ runtime to install.
       RUSTFLAGS: ${{ contains(matrix.target, 'windows') && '-C target-feature=+crt-static' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Tag matches the crate version
         run: |
           v=$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/pqdoctor/Cargo.toml | head -1)
@@ -55,7 +55,7 @@ jobs:
           cd dist
           if [ "$EXE" = pqdoctor.exe ]; then 7z a -bd -tzip "$n.zip" "$n" >/dev/null; else tar -czf "$n.tar.gz" "$n"; fi
           rm -rf "$n"; ls -l
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}
           path: dist/*
@@ -69,13 +69,13 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
       - run: cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: "dist/*.tar.gz, dist/*.zip"
       - name: Draft release with this version's changelog section
