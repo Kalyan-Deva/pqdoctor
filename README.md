@@ -28,6 +28,16 @@ There are two builds of the same command:
 
 The core's results, output formats and exit codes are the same in both builds.
 
+Prebuilt core binaries (`pqdoctor-core-<version>-<target>`, with `SHA256SUMS.txt`) cover Linux x86_64, Linux arm64
+(both static, musl) and Windows x86_64. On macOS, install the core with Cargo:
+
+```
+cargo install --git https://github.com/Kalyan-Deva/pqdoctor pqdoctor
+```
+
+A command of the full build (`proxy`, `rollout`, `dash`, `inventory`, …) run with the core prints
+`"proxy" is part of the full pqdoctor build (npm install -g pqdoctor). This is the open-source core.` and exits 64.
+
 ### Build from source
 
 You need Rust 1.87 or newer.

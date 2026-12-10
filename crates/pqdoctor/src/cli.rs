@@ -2211,6 +2211,17 @@ fn with_config(argv: Vec<String>) -> Result<Vec<String>, String> {
 }
 
 /// The pqdoctor command line: `argv` without the program name, plus the commands the binary adds.
+/// The commands the full pqdoctor build (npm, apt) adds to this core. In a binary that doesn't have
+/// one of them, `pqdoctor <it>` says where it is and exits 64, instead of reading it as a hostname.
+pub const FULL_BUILD_COMMANDS: &[&str] =
+    &["dash", "proxy", "identity-bridge", "assure", "pki", "exposure", "converge", "rollout", "inventory", "tickets", "push", "agent"];
+
+/// The message for `cmd` if it is a full-build command that `ext` doesn't provide.
+pub fn full_build_only(cmd: &str, ext: &[Extension]) -> Option<String> {
+    (FULL_BUILD_COMMANDS.contains(&cmd) && !ext.iter().any(|e| e.name == cmd))
+        .then(|| format!("{cmd:?} is part of the full pqdoctor build (npm install -g pqdoctor). This is the open-source core."))
+}
+
 pub fn run(argv: Vec<String>, ext: &[Extension]) -> ExitCode {
     // Extensions with their own parser get their arguments as they are.
     if let Some(first) = argv.first() {
@@ -2220,6 +2231,13 @@ pub fn run(argv: Vec<String>, ext: &[Extension]) -> ExitCode {
                     return f(&argv[1..]);
                 }
             }
+        }
+    }
+    // A command of the full build that this binary doesn't have: say so, rather than read it as a host.
+    if let Some(first) = argv.first() {
+        if let Some(msg) = full_build_only(first, ext) {
+            eprintln!("{msg}");
+            return ExitCode::from(64);
         }
     }
     // Its own options (networks, port lists, caps): pqdoctor devices --help.

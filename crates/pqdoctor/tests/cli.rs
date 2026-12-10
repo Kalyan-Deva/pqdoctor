@@ -397,3 +397,21 @@ fn release_builds_unwind_so_one_panic_stays_in_its_task() {
     }
     assert!(panic.is_some_and(|(s, _)| s == "[profile.release]"), "the workspace release profile sets panic = \"unwind\" explicitly");
 }
+
+/// The core build names each full-build command as such, with or without arguments, and exits 64
+/// (a usage error) instead of reading it as a hostname.
+#[test]
+fn full_build_commands_say_where_they_are() {
+    for cmd in pqdoctor::cli::FULL_BUILD_COMMANDS {
+        for args in [vec![*cmd], vec![*cmd, "--help"], vec![*cmd, "run", "x.toml"]] {
+            let (code, out, err) = pqdoctor(&args);
+            assert_eq!(code, 64, "{args:?}: {err}");
+            assert!(out.is_empty(), "{args:?}: {out}");
+            assert_eq!(err, format!("\"{cmd}\" is part of the full pqdoctor build (npm install -g pqdoctor). This is the open-source core.\n"), "{args:?}");
+        }
+    }
+    // A core command and a host still work as before.
+    assert_eq!(pqdoctor(&["--version"]).0, 0);
+    let (code, _, err) = pqdoctor(&["sidecar", "--help"]);
+    assert_eq!(code, 0, "{err}");
+}
