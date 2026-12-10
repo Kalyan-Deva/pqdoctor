@@ -9,6 +9,9 @@ The first release built in the open: GitHub Actions builds every file from the t
 - Windows is now built with MSVC (`x86_64-pc-windows-msvc`, the C runtime linked in), in place of the
   MinGW build.
 - Check a file's origin with `gh attestation verify <file> --repo Kalyan-Deva/pqdoctor`.
+- rustls 0.23.46 (used for `--confirm`, `--prove-auth`, `--resumption` and `ech`), for four rustls
+  advisories. The one closest to pqdoctor's job, GHSA-w44r-93j7-qv28: an unauthenticated ServerHello
+  could leave later ClientHellos to the same name with only a classical X25519 share.
 
 The version moves past 0.6.2 because the core already has work that the full build on npm and apt
 (0.6.2) doesn't. It was in the 0.6.2 core files too, but under the same number:
