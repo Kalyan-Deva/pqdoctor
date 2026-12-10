@@ -28,7 +28,7 @@ jobs:
       # One self-contained file on Windows: no Visual C++ runtime to install.
       RUSTFLAGS: ${{ contains(matrix.target, 'windows') && '-C target-feature=+crt-static' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Tag matches the crate version
         run: |
           v=$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/pqdoctor/Cargo.toml | head -1)
@@ -69,7 +69,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with:
           path: dist
