@@ -845,7 +845,13 @@ mod tests {
             let mut buf = vec![0u8; 2048];
             let mut hellos: BTreeMap<Vec<u8>, Frames> = BTreeMap::new();
             loop {
-                let Ok((n, from)) = sock.recv_from(&mut buf) else { return };
+                let (n, from) = match sock.recv_from(&mut buf) {
+                    Ok(got) => got,
+                    // On Windows an ICMP port unreachable from an earlier send (to a client that already
+                    // closed its socket) comes back as an error on the next receive: not the end of this server.
+                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => continue,
+                    Err(_) => return,
+                };
                 let d = &buf[..n];
                 let dcid = d[6..6 + d[5] as usize].to_vec();
                 let scid = d[7 + d[5] as usize..7 + d[5] as usize + 8].to_vec();
@@ -978,7 +984,13 @@ mod tests {
             let mut buf = vec![0u8; 2048];
             let mut hellos: BTreeMap<Vec<u8>, Frames> = BTreeMap::new();
             loop {
-                let Ok((n, from)) = sock.recv_from(&mut buf) else { return };
+                let (n, from) = match sock.recv_from(&mut buf) {
+                    Ok(got) => got,
+                    // On Windows an ICMP port unreachable from an earlier send (to a client that already
+                    // closed its socket) comes back as an error on the next receive: not the end of this server.
+                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => continue,
+                    Err(_) => return,
+                };
                 let d = &buf[..n];
                 let dl = d[5] as usize;
                 let dcid = d[6..6 + dl].to_vec();
@@ -1175,7 +1187,7 @@ mod tests {
         // only an X25519 share: impossible, so invalid, not "pq-other-group".
         let addr = fake(|v| {
             let Some(ch) = &v.ch else { return vec![] };
-            let lists_nist = ch.windows(2).any(|w| w == [0x11, 0xeb]);
+            let lists_nist = groups_and_shares(ch).0.contains(&crate::SECP256R1_MLKEM768);
             if lists_nist && !has_pq_share(ch) {
                 return vec![server_initial(&v.dcid, &v.scid, &[9; 8], 0, &sh_frames(false, crate::SECP256R1_MLKEM768))];
             }

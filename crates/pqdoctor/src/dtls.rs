@@ -485,7 +485,13 @@ mod tests {
             let mut buf = vec![0u8; 4096];
             let mut f = Flight::default();
             loop {
-                let Ok((n, from)) = s.recv_from(&mut buf) else { return };
+                let (n, from) = match s.recv_from(&mut buf) {
+                    Ok(got) => got,
+                    // On Windows an ICMP port unreachable from an earlier send (to a client that already
+                    // closed its socket) comes back as an error on the next receive: not the end of this server.
+                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => continue,
+                    Err(_) => return,
+                };
                 f.add(&buf[..n]);
                 // Wait for every fragment of the hello (a PQ hello is two datagrams).
                 let Some((1, ch)) = f.messages().into_iter().next() else { continue };
@@ -683,7 +689,13 @@ mod tests {
             let mut buf = vec![0u8; 4096];
             let mut flights: BTreeMap<u16, (Flight, usize)> = BTreeMap::new();
             loop {
-                let Ok((n, from)) = s.recv_from(&mut buf) else { return };
+                let (n, from) = match s.recv_from(&mut buf) {
+                    Ok(got) => got,
+                    // On Windows an ICMP port unreachable from an earlier send (to a client that already
+                    // closed its socket) comes back as an error on the next receive: not the end of this server.
+                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => continue,
+                    Err(_) => return,
+                };
                 if drop(&buf[..n]) {
                     continue;
                 }
