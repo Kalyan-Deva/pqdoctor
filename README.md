@@ -1,22 +1,62 @@
 # pqdoctor
 
-Is this server post-quantum, and if not, why?
+**Is this server post-quantum? If not, why not, and what's the one change that fixes it?**
 
-`pqdoctor` sends hand-made TLS ClientHellos to a server and reads only its first reply. It tells you whether the
-server negotiates hybrid ML-KEM key exchange (X25519MLKEM768). If it doesn't, pqdoctor tells you why not and gives
-the fix for your stack. The usual reasons:
+![pqdoctor finds an nginx server that isn't post-quantum, finds the cause, fixes the config and verifies it](docs/demo/demo.gif)
 
-- an old TLS library
-- curves pinned to classical ones
-- only the old Kyber draft
-- TLS 1.2 only
-- a middlebox that drops large or split hellos
-- only a non-X25519 post-quantum group (SecP256r1MLKEM768, SecP384r1MLKEM1024, pure ML-KEM-768 or ML-KEM-1024)
+<sub>A real, unedited run against nginx 1.30 on OpenSSL 3.6.5 with its curves pinned to classical ones. Reproduce it with [docs/demo](docs/demo).</sub>
 
-It then goes one level down. Is it a **config change** (the library already has ML-KEM), a **library** that can't do
-it, a **provider** (a cloud load balancer, an appliance, a hosting platform), or unknown? Each answer comes with the
-evidence, a confidence and the one next step.
+Traffic recorded today can be decrypted once a large quantum computer exists. The defence is hybrid post-quantum key
+exchange (X25519MLKEM768). Browsers already offer it, but many servers don't accept it, often because of one line of
+config. pqdoctor finds those servers, tells you why, and fixes the config.
 
+| Step | Command | What you get |
+|---|---|---|
+| Detect | `pqdoctor example.com` | post-quantum or not, and the cause (exit 0, 1 or 2) |
+| Diagnose | `pqdoctor example.com --local`, on the server | the TLS library, or a config line, with the version it found |
+| Fix | `pqdoctor fix --config nginx.conf --apply --host example.com` | the change written, tested, reloaded and re-checked from outside, or rolled back |
+| Verify | `pqdoctor verify example.com` | a full handshake that confirms it |
+
+It also scans lists (`scan`), SSH, QUIC, DTLS and mail servers, and the devices on your own network (`devices`).
+
+**Why not just `openssl s_client`?** One handshake tells you which group it ended on. It doesn't tell you whether
+that's an old library, curves pinned by hand, the old Kyber draft, TLS 1.2 only, or a middlebox that drops large
+hellos, and each of those has a different fix. pqdoctor sends a set of probes to tell them apart, then gives the fix
+for your stack and can apply it.
+
+**Install:** `cargo install --git https://github.com/Kalyan-Deva/pqdoctor pqdoctor`, or a binary from
+[Releases](https://github.com/Kalyan-Deva/pqdoctor/releases) (Linux x86_64 and arm64, Windows). The full build, with
+the proxy and fleet commands, is `npm install -g pqdoctor`. Details under [Install](#install).
+
+**Why trust the results**
+
+- Every verdict shows its evidence: each probe pqdoctor sent and what the server answered, a confidence, and an
+  `openssl s_client` command to check it yourself. When it can't tell from outside, it says so.
+- Checking changes nothing: the probes are TLS handshakes that pqdoctor ends early (`verify` completes one).
+  See [What it does on the wire](#what-it-does-on-the-wire).
+- It doesn't change a server without asking. `fix` prints a diff, `--write` keeps a `.bak`, and `--apply` asks
+  for a typed `yes`, then rolls back if the config test, the reload or the re-check fails.
+- It's open source (Apache-2.0). The tests run on Linux, macOS and Windows on every push. The lab tests against
+  real TLS servers (OpenSSL, Go, Node.js, Python and Perl, in [lab/servers](lab/servers)) run with
+  `cargo test -- --ignored`.
+
+## How it works
+
+`pqdoctor` sends hand-made TLS ClientHellos to a server and reads only its first reply. It tells you whether the
+server negotiates hybrid ML-KEM key exchange (X25519MLKEM768). If it doesn't, pqdoctor tells you why not and gives
+the fix for your stack. The usual reasons:
+
+- an old TLS library
+- curves pinned to classical ones
+- only the old Kyber draft
+- TLS 1.2 only
+- a middlebox that drops large or split hellos
+- only a non-X25519 post-quantum group (SecP256r1MLKEM768, SecP384r1MLKEM1024, pure ML-KEM-768 or ML-KEM-1024)
+
+It then goes one level down. Is it a **config change** (the library already has ML-KEM), a **library** that can't do
+it, a **provider** (a cloud load balancer, an appliance, a hosting platform), or unknown? Each answer comes with the
+evidence, a confidence and the one next step.
+
 ## Install
 
 There are two builds of the same command:
