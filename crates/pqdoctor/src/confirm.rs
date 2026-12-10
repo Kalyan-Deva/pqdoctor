@@ -51,7 +51,7 @@ impl ServerCertVerifier for Observe {
 }
 
 /// Checked against Cargo.lock by `the_stack_names_the_locked_versions` (tests below).
-pub const STACK: &str = "rustls 0.23.46 + aws-lc-rs 1.18";
+pub const STACK: &str = "rustls 0.23.48 + aws-lc-rs 1.19";
 
 /// Where this ClientHello differs from the probes' (`hello` in lib.rs).
 pub const DIFFERS: [&str; 4] = [
