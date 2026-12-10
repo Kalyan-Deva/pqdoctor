@@ -1148,6 +1148,9 @@ mod tests {
     }
 
     /// Limited to `suites` and/or key-exchange `groups`.
+    // ring's provider is deprecated since rustls 0.23.48 because it has no post-quantum groups;
+    // these test servers use it for exactly that (a classical-only server).
+    #[allow(deprecated)]
     fn rustls_server_limited(suites: Option<Vec<rustls::SupportedCipherSuite>>, groups: Option<Vec<&'static dyn rustls::crypto::SupportedKxGroup>>) -> (SocketAddr, usize, usize) {
         let ca_key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P384_SHA384).unwrap();
         let mut ca_params = rcgen::CertificateParams::new(vec![]).unwrap();
@@ -1211,6 +1214,7 @@ mod tests {
     /// reads the chain from Certificate + CertificateVerify, which come before the client would
     /// have to answer the CertificateRequest.
     #[test]
+    #[allow(deprecated)] // ring's classical-only provider, on purpose (see rustls_server_limited)
     fn reads_the_chain_behind_client_auth_and_small_records() {
         let ca_key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
         let mut cap = rcgen::CertificateParams::new(vec![]).unwrap();
