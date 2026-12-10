@@ -30,8 +30,9 @@ jobs:
       - run: cargo check -p pqdoctor-wasm --target wasm32-unknown-unknown --locked
   dco:
     # Every commit in a pull request needs a Signed-off-by line (CONTRIBUTING.md).
-    # Dependabot's commits carry no sign-off; it isn't a contributor, so its pull requests skip this.
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    # Dependabot's commits carry no sign-off and it isn't a contributor, so pull requests it opened
+    # skip this, also after a maintainer pushes a fix to one.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
