@@ -104,7 +104,13 @@ fn quic_server(answer: impl Fn(&Seen) -> Vec<Vec<u8>> + Send + 'static) -> (Sock
         let mut buf = vec![0u8; 2048];
         let mut hellos: BTreeMap<Vec<u8>, Frames> = BTreeMap::new();
         loop {
-            let Ok((n, from)) = sock.recv_from(&mut buf) else { return };
+            let (n, from) = match sock.recv_from(&mut buf) {
+                Ok(got) => got,
+                // On Windows an ICMP port unreachable from an earlier send (to a client that already
+                // closed its socket) comes back as an error on the next receive: not the end of this server.
+                Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => continue,
+                Err(_) => return,
+            };
             let d = &buf[..n];
             let dl = d[5] as usize;
             let dcid = d[6..6 + dl].to_vec();
@@ -247,7 +253,13 @@ fn dtls_server(rotate: bool) -> SocketAddr {
         let mut flights: BTreeMap<SocketAddr, pqdoctor::dtls::Flight> = BTreeMap::new();
         let mut n_cookie = 0u8;
         loop {
-            let Ok((n, from)) = s.recv_from(&mut buf) else { return };
+            let (n, from) = match s.recv_from(&mut buf) {
+                Ok(got) => got,
+                // On Windows an ICMP port unreachable from an earlier send (to a client that already
+                // closed its socket) comes back as an error on the next receive: not the end of this server.
+                Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => continue,
+                Err(_) => return,
+            };
             let f = flights.entry(from).or_default();
             f.add(&buf[..n]);
             let Some((1, ch)) = f.messages().into_iter().next() else { continue };
