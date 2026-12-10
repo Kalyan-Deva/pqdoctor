@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.6.3 (core) — 2026-12-10
+
+The first release built in the open: GitHub Actions builds every file from the tagged commit
+(`.github/workflows/release.yml`) and signs a build-provenance attestation for each archive.
+
+- **macOS binaries**, for Apple silicon (`aarch64-apple-darwin`) and Intel (`x86_64-apple-darwin`).
+- Windows is now built with MSVC (`x86_64-pc-windows-msvc`, the C runtime linked in), in place of the
+  MinGW build.
+- Check a file's origin with `gh attestation verify <file> --repo Kalyan-Deva/pqdoctor`.
+
+The version moves past 0.6.2 because the core already has work that the full build on npm and apt
+(0.6.2) doesn't. It was in the 0.6.2 core files too, but under the same number:
+
+- `pqdoctor devices`: the TLS, SSH and DTLS services on your own network's devices.
+- `pqdoctor ech`: a server's Encrypted Client Hello configuration, and whether it accepts it.
+- `--prove-auth` (with `--anchor`): a full handshake offering only ML-DSA, verifying the signature
+  and the chain.
+- `--ticket-lineage N`: a chain of resumptions, where each ticket came from, and 0-RTT.
+- `--size-limit`, `--locate` (experimental, Linux), `--adaptive` (with `--history`), `--hrr-cost`,
+  `--group-order` and `--normal-profile`.
+- The QSL v0.1 draft block (`--no-qsl`, `--origin`, `--controlled`, `--cloudflare-logs`).
+
 ## 0.6.2 (core) — 2026-12-10
 
 The first open-source release of pqdoctor's core, under the Apache License 2.0. It is the core of

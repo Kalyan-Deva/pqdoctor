@@ -1,0 +1,93 @@
+name: release
+# Push a tag vX.Y.Z (matching crates/pqdoctor/Cargo.toml) to build the core release files here, in the
+# open, with a signed build-provenance attestation for each archive. The release is created as a
+# draft; a maintainer checks it and publishes it.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, exe: pqdoctor }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, exe: pqdoctor }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, exe: pqdoctor.exe }
+          - { target: aarch64-apple-darwin, os: macos-latest, exe: pqdoctor }
+          - { target: x86_64-apple-darwin, os: macos-latest, exe: pqdoctor, cross: true }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      EXE: ${{ matrix.exe }}
+      # One self-contained file on Windows: no Visual C++ runtime to install.
+      RUSTFLAGS: ${{ contains(matrix.target, 'windows') && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the crate version
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/pqdoctor/Cargo.toml | head -1)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME but crates/pqdoctor is $v"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: contains(matrix.target, 'linux-musl')
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - run: cargo build --locked --release -p pqdoctor --target "$TARGET"
+      - name: Runs
+        if: ${{ !matrix.cross }}
+        run: target/$TARGET/release/$EXE --version
+      - name: Pack
+        run: |
+          n=pqdoctor-core-$VERSION-$TARGET
+          mkdir -p dist/$n
+          cp target/$TARGET/release/$EXE LICENSE NOTICE README.md CHANGELOG.md dist/$n/
+          cargo about generate --locked -c about.toml -m crates/pqdoctor/Cargo.toml about-text.hbs -o dist/$n/THIRD-PARTY-LICENSES.txt
+          cd dist
+          if [ "$EXE" = pqdoctor.exe ]; then 7z a -bd -tzip "$n.zip" "$n" >/dev/null; else tar -czf "$n.tar.gz" "$n"; fi
+          rm -rf "$n"; ls -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/*.tar.gz, dist/*.zip"
+      - name: Draft release with this version's changelog section
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} on && /^## / {exit} on' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "no '## $v' section in CHANGELOG.md"; exit 1; }
+          {
+            echo
+            echo "Check a download with \`sha256sum -c SHA256SUMS.txt\`, and see how it was built with"
+            echo "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
+          } >> notes.md
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "pqdoctor core $v" --notes-file notes.md dist/*

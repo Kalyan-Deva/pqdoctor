@@ -1,6 +1,6 @@
 [package]
 name = "pqdoctor"
-version = "0.6.2"
+version = "0.6.3"
 description = "Why isn't this server post-quantum? Hand-crafted TLS ClientHellos, a diagnosis and the fix."
 authors = ["Kalyan Gopalam"]
 license = "Apache-2.0"
