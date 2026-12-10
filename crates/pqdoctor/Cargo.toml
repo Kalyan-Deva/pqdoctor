@@ -43,7 +43,7 @@ serde_json = "1"
 # key-exchange probes use no crypto.
 x25519-dalek = { version = "2", default-features = false, features = ["static_secrets", "precomputed-tables"] }
 hkdf = "0.12"
-sha2 = "0.10"
+sha2 = "0.11"
 aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc"] }
 chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
 # P-256 ECDH for the certificate probe's second key share (servers that refuse X25519); feature
