@@ -25,7 +25,7 @@ hellos, and each of those has a different fix. pqdoctor sends a set of probes to
 for your stack and can apply it.
 
 **Install:** `cargo install --git https://github.com/Kalyan-Deva/pqdoctor pqdoctor`, or a binary from
-[Releases](https://github.com/Kalyan-Deva/pqdoctor/releases) (Linux x86_64 and arm64, Windows). The full build, with
+[Releases](https://github.com/Kalyan-Deva/pqdoctor/releases) (Linux, macOS, Windows). The full build, with
 the proxy and fleet commands, is `npm install -g pqdoctor`. Details under [Install](#install).
 
 **Why trust the results**
@@ -42,21 +42,21 @@ the proxy and fleet commands, is `npm install -g pqdoctor`. Details under [Insta
 
 ## How it works
 
-`pqdoctor` sends hand-made TLS ClientHellos to a server and reads only its first reply. It tells you whether the
-server negotiates hybrid ML-KEM key exchange (X25519MLKEM768). If it doesn't, pqdoctor tells you why not and gives
-the fix for your stack. The usual reasons:
-
-- an old TLS library
-- curves pinned to classical ones
-- only the old Kyber draft
-- TLS 1.2 only
-- a middlebox that drops large or split hellos
-- only a non-X25519 post-quantum group (SecP256r1MLKEM768, SecP384r1MLKEM1024, pure ML-KEM-768 or ML-KEM-1024)
-
-It then goes one level down. Is it a **config change** (the library already has ML-KEM), a **library** that can't do
-it, a **provider** (a cloud load balancer, an appliance, a hosting platform), or unknown? Each answer comes with the
-evidence, a confidence and the one next step.
-
+`pqdoctor` sends hand-made TLS ClientHellos to a server and reads only its first reply. It tells you whether the
+server negotiates hybrid ML-KEM key exchange (X25519MLKEM768). If it doesn't, pqdoctor tells you why not and gives
+the fix for your stack. The usual reasons:
+
+- an old TLS library
+- curves pinned to classical ones
+- only the old Kyber draft
+- TLS 1.2 only
+- a middlebox that drops large or split hellos
+- only a non-X25519 post-quantum group (SecP256r1MLKEM768, SecP384r1MLKEM1024, pure ML-KEM-768 or ML-KEM-1024)
+
+It then goes one level down. Is it a **config change** (the library already has ML-KEM), a **library** that can't do
+it, a **provider** (a cloud load balancer, an appliance, a hosting platform), or unknown? Each answer comes with the
+evidence, a confidence and the one next step.
+
 ## Install
 
 There are two builds of the same command:
@@ -68,11 +68,13 @@ There are two builds of the same command:
 
 The core's results, output formats and exit codes are the same in both builds.
 
-Prebuilt core binaries (`pqdoctor-core-<version>-<target>`, with `SHA256SUMS.txt`) cover Linux x86_64, Linux arm64
-(both static, musl) and Windows x86_64. On macOS, install the core with Cargo:
+Prebuilt core binaries (`pqdoctor-core-<version>-<target>`, with `SHA256SUMS.txt`) cover Linux x86_64 and arm64
+(both static, musl), macOS (Apple silicon and Intel) and Windows x86_64. GitHub Actions builds them from the tagged
+commit ([release.yml](.github/workflows/release.yml)), with a signed build-provenance attestation for each file:
 
 ```
-cargo install --git https://github.com/Kalyan-Deva/pqdoctor pqdoctor
+sha256sum -c SHA256SUMS.txt --ignore-missing
+gh attestation verify pqdoctor-core-<version>-<target>.tar.gz --repo Kalyan-Deva/pqdoctor
 ```
 
 A command of the full build (`proxy`, `rollout`, `dash`, `inventory`, …) run with the core prints

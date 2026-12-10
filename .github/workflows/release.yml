@@ -83,11 +83,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=${GITHUB_REF_NAME#v}
-          awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} on && /^## / {exit} on' CHANGELOG.md > notes.md
-          [ -s notes.md ] || { echo "no '## $v' section in CHANGELOG.md"; exit 1; }
+          tr -d '\r' < CHANGELOG.md | awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} on && /^## / {exit} on' > raw.md
+          [ -s raw.md ] || { echo "no '## $v' section in CHANGELOG.md"; exit 1; }
           {
             echo
             echo "Check a download with \`sha256sum -c SHA256SUMS.txt\`, and see how it was built with"
             echo "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
-          } >> notes.md
+          } >> raw.md
+          # A release page shows every newline, so join the changelog's wrapped lines back up.
+          perl -0pe 's/(?<=[^\n])\n(?!\n|- |\z)[ \t]*/ /g; s/^\n+//' raw.md > notes.md
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "pqdoctor core $v" --notes-file notes.md dist/*
