@@ -1,7 +1,7 @@
 # Contributing to pqdoctor
 
 Thanks for helping. Bug reports, test cases from real servers, fixes and documentation are all
-welcome.
+welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 - **Security problems:** please don't open an issue. See [SECURITY.md](SECURITY.md).
 - **Bugs:** open an issue with `pqdoctor --version`, your OS, the command, what you expected and what
@@ -135,15 +135,3 @@ publish your email; it has to match the commit's author.
 
 By contributing, you agree that your contribution is licensed under the project's licence
 (see [LICENSE](LICENSE)).
-
-<Review notes, delete before publishing:
- - Commands assume the proposed public layout (workspace root with crates/pqdoctor and
-   crates/pqdoctor-wasm). In today's private repo the same commands run from src-tauri/
-   (README.md:146-147, :179) and the fixtures are at src-tauri/crates/pqdoctor/tests/fixtures/hellos.
- - The "smallest CLI build" line assumes the split in 01-scope.md; today the binary needs feature
-   "http" (Cargo.toml [[bin]] required-features) and the no-proxy set checked was "trust,http".
- - The lab tests need lab/servers/ to be published with the crate (01-scope.md section 2).
- - No rustfmt.toml, clippy.toml or rust-toolchain file exists in the repo, so no fmt/clippy rule is
-   stated; add one if the owner wants it enforced.
- - If the licence chosen is AGPL-3.0 and the owner keeps shipping closed modules in the same binary,
-   a DCO is not enough; see 00-summary.md, decision 2.>

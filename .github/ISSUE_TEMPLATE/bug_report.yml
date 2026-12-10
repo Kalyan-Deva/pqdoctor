@@ -1,0 +1,40 @@
+name: Bug report
+description: pqdoctor crashed, hung, or did something it shouldn't.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A security problem? Please don't open an issue: report it privately (see SECURITY.md).
+        Leave out hostnames, keys and captures you aren't allowed to share.
+  - type: input
+    id: version
+    attributes:
+      label: pqdoctor --version
+    validations:
+      required: true
+  - type: input
+    id: install
+    attributes:
+      label: How you installed it, and your OS
+      placeholder: release binary on Ubuntu 24.04 x86_64 / cargo install --git on macOS 15 / npm on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output (--format json helps a lot)
+      render: text
