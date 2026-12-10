@@ -55,7 +55,7 @@ jobs:
           cd dist
           if [ "$EXE" = pqdoctor.exe ]; then 7z a -bd -tzip "$n.zip" "$n" >/dev/null; else tar -czf "$n.tar.gz" "$n"; fi
           rm -rf "$n"; ls -l
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}
           path: dist/*
