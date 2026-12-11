@@ -57,13 +57,15 @@ p384 = { version = "0.13", default-features = false, features = ["ecdsa", "std"]
 ecdsa = { version = "0.16", default-features = false, features = ["verifying", "der", "std"], optional = true }
 rsa = { version = "0.9", default-features = false, features = ["std", "sha2"], optional = true }
 ed25519-dalek = { version = "2", default-features = false, features = ["std"], optional = true }
-# Features "handshake" (rustls, aws-lc-rs) and "locate" (socket2, and libc below).
+# Feature "handshake" (rustls, aws-lc-rs). "locate" is in the Linux table below.
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"], optional = true }
 aws-lc-rs = { version = "1.18", optional = true }
-socket2 = { version = "0.6", features = ["all"], optional = true }
 
-[target.'cfg(unix)'.dependencies]
+# "locate" (Linux only, like the rest of locate): libc for the TTL socket options, socket2 for
+# the raw ICMP socket that names each hop.
+[target.'cfg(target_os = "linux")'.dependencies]
 libc = { version = "0.2", optional = true }
+socket2 = { version = "0.6", features = ["all"], optional = true }
 
 # The certificate probe's X25519 secret comes from the OS. Not in WebAssembly: there the host
 # (pqdoctor web) passes secrets from crypto.getRandomValues.
