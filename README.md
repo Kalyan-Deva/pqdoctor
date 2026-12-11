@@ -24,7 +24,7 @@ that's an old library, curves pinned by hand, the old Kyber draft, TLS 1.2 only,
 hellos, and each of those has a different fix. pqdoctor sends a set of probes to tell them apart, then gives the fix
 for your stack and can apply it.
 
-**Install:** `cargo install --git https://github.com/Kalyan-Deva/pqdoctor pqdoctor`, or a binary from
+**Install:** `cargo install pqdoctor`, or a binary from
 [Releases](https://github.com/Kalyan-Deva/pqdoctor/releases) (Linux, macOS, Windows). The full build, with
 the proxy and fleet commands, is `npm install -g pqdoctor`. Details under [Install](#install).
 
@@ -63,7 +63,7 @@ There are two builds of the same command:
 
 | Build | Where | Licence | Commands |
 |---|---|---|---|
-| This repository (the core) | `cargo install --git https://github.com/Kalyan-Deva/pqdoctor pqdoctor`, or a binary from [GitHub Releases](https://github.com/Kalyan-Deva/pqdoctor/releases) | Apache-2.0 | everything under [Use](#use) |
+| This repository (the core) | `cargo install pqdoctor`, or a binary from [GitHub Releases](https://github.com/Kalyan-Deva/pqdoctor/releases) | Apache-2.0 | everything under [Use](#use) |
 | The full build | `npm install -g pqdoctor` (or `npx pqdoctor example.com`); the APT repository at https://apt.pqdoctor.com for Debian and Ubuntu (amd64, arm64) | free to use, under the pqdoctor binary licence (it ships with the package) | the core plus the commands in [What isn't in this repository](#what-isnt-in-this-repository) |
 
 The core's results, output formats and exit codes are the same in both builds.
@@ -216,7 +216,7 @@ Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attributions.
 
-Versions 0.1.0 to 0.4.0 were published under the MIT licence (on crates.io, where they are now yanked, and 0.4.0
+Versions 0.1.0 to 0.4.0 were published under the MIT licence (on crates.io, where they are now yanked; 0.6.4 is the next there; and 0.4.0
 also on npm and apt). Versions 0.5.0, 0.5.1, 0.6.0 and 0.6.2 were published as free-to-use binaries under a proprietary
 licence. There were no versions 0.4.1 or 0.6.1. The npm and apt packages are the full build, under the pqdoctor binary
 licence; the code in this repository is Apache-2.0 whichever way you get it.
