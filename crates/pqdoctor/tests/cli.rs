@@ -415,3 +415,24 @@ fn full_build_commands_say_where_they_are() {
     let (code, _, err) = pqdoctor(&["sidecar", "--help"]);
     assert_eq!(code, 0, "{err}");
 }
+
+/// `pqdoctor --help | head` closes the pipe before pqdoctor has finished writing: it stops quietly
+/// with 141 (128 + SIGPIPE), not a "failed printing to stdout" panic. The read end is closed before
+/// pqdoctor starts, so the first write always fails, whatever the pipe buffer size.
+#[test]
+fn a_closed_output_pipe_stops_quietly() {
+    for args in [&["--help"][..], &["man"], &["completions", "bash"]] {
+        let (reader, writer) = std::io::pipe().unwrap();
+        drop(reader);
+        let out = Command::new(env!("CARGO_BIN_EXE_pqdoctor"))
+            .args(args)
+            .env("NO_COLOR", "1")
+            .stdout(writer)
+            .stderr(std::process::Stdio::piped())
+            .output()
+            .unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(pqdoctor::cli::EXIT_OUTPUT_CLOSED), "{args:?}: {err}");
+        assert!(!err.contains("panicked"), "{args:?}: {err}");
+    }
+}

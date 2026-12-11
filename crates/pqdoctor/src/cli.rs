@@ -2222,7 +2222,31 @@ pub fn full_build_only(cmd: &str, ext: &[Extension]) -> Option<String> {
         .then(|| format!("{cmd:?} is part of the full pqdoctor build (npm install -g pqdoctor). This is the open-source core."))
 }
 
+/// Exit status when the output went away (`pqdoctor … | head`): 128 + SIGPIPE, what a shell shows
+/// for a command stopped by a closed pipe.
+pub const EXIT_OUTPUT_CLOSED: i32 = 141;
+
+/// `pqdoctor … | head` closes the pipe early, and Rust's `println!` then panics ("failed printing
+/// to stdout: Broken pipe"). Stop quietly instead, with EXIT_OUTPUT_CLOSED. SIGPIPE itself stays
+/// ignored: the probes write to sockets a server may close, and that must stay an error, not a
+/// silent exit.
+fn quiet_when_output_closes() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let default = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            let p = info.payload();
+            let msg = p.downcast_ref::<String>().map(String::as_str).or_else(|| p.downcast_ref::<&str>().copied()).unwrap_or("");
+            if msg.starts_with("failed printing to stdout") || msg.starts_with("failed printing to stderr") {
+                std::process::exit(EXIT_OUTPUT_CLOSED);
+            }
+            default(info);
+        }));
+    });
+}
+
 pub fn run(argv: Vec<String>, ext: &[Extension]) -> ExitCode {
+    quiet_when_output_closes();
     // Extensions with their own parser get their arguments as they are.
     if let Some(first) = argv.first() {
         for e in ext {
