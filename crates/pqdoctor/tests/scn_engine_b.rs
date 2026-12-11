@@ -385,7 +385,11 @@ fn malformed_certificate_der_is_never_trusted() {
     let mut indefinite = leaf.clone();
     indefinite[1] = 0x80;
     let mut unused = leaf.clone();
-    let sig_bitstring = leaf.windows(1).rposition(|w| w[0] == 0x03).unwrap(); // BIT STRING tag of the signature
+    // The signature's BIT STRING comes right after the outer algorithm (an ECDSA AlgorithmIdentifier
+    // is the OID alone). Found by structure, not as "the last 03 byte": the signature is random, and
+    // a 03 inside it used to move the edit into the signature, where it could change nothing.
+    let sig_bitstring = outer + sha256.len();
+    assert_eq!(leaf[sig_bitstring..sig_bitstring + 3], [0x03, (leaf.len() - sig_bitstring - 2) as u8, 0x00], "BIT STRING, short length, no unused bits");
     unused[sig_bitstring + 2] = 0x01;
     let mut overlap = leaf.clone();
     let tbs_len_at = 4 + 1; // SEQUENCE (82 xx xx) then TBS SEQUENCE header
