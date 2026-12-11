@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.4 (core) — 2026-12-11
+
+- **On crates.io:** `cargo install pqdoctor` installs the core. Versions 0.1.0 to 0.4.0 there are
+  yanked; 0.6.4 is the first since.
+- **`pqdoctor … | head` no longer panics.** When the reader closes the pipe early, pqdoctor stops
+  quietly with exit status 141 (128 + SIGPIPE, what a shell shows for a command stopped by a closed
+  pipe) instead of "failed printing to stdout: Broken pipe" and exit 101.
+- rustls 0.23.48 and aws-lc-rs 1.19 (used for `--confirm`, `--prove-auth`, `--resumption` and
+  `ech`); webpki-roots 1.0.12, the Mozilla root certificates `--trust` and `--prove-auth` check
+  against; serde 1.0.230 and pin-project-lite 0.2.19 (the versions before were yanked).
+- `--locate`'s `libc` and `socket2` are now Linux-only dependencies, like `--locate` itself.
+- Three tests that could fail by chance are fixed: two QUIC and DTLS tests (a two-byte match on random
+  data, and fake servers that stopped on Windows' `ConnectionReset`) and a certificate test that
+  found the signature by searching random bytes.
+
 ## 0.6.3 (core) — 2026-12-10
 
 The first release built in the open: GitHub Actions builds every file from the tagged commit

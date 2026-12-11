@@ -1,11 +1,10 @@
 [package]
 name = "pqdoctor"
-version = "0.6.3"
+version = "0.6.4"
 description = "Why isn't this server post-quantum? Hand-crafted TLS ClientHellos, a diagnosis and the fix."
 authors = ["Kalyan Gopalam"]
 license = "Apache-2.0"
 repository = "https://github.com/Kalyan-Deva/pqdoctor"
-publish = false
 edition = "2021"
 rust-version = "1.87"
 readme = "../../README.md"
