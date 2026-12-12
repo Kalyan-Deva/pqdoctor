@@ -1,6 +1,6 @@
 [package]
 name = "pqdoctor"
-version = "0.6.4"
+version = "0.6.5"
 description = "Why isn't this server post-quantum? Hand-crafted TLS ClientHellos, a diagnosis and the fix."
 authors = ["Kalyan Gopalam"]
 license = "Apache-2.0"
@@ -13,6 +13,17 @@ documentation = "https://pqdoctor.com/pqdoctor/"
 keywords = ["post-quantum", "tls", "ml-kem", "ml-dsa", "ssh"]
 categories = ["command-line-utilities", "cryptography", "network-programming"]
 exclude = ["tests/"]
+
+# `cargo binstall pqdoctor` takes the release archive (built and attested by
+# .github/workflows/release.yml) instead of compiling. On Linux with glibc it falls back to the
+# static musl build.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/pqdoctor-core-{ version }-{ target }{ archive-suffix }"
+bin-dir = "pqdoctor-core-{ version }-{ target }/{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
 
 [lib]
 name = "pqdoctor"

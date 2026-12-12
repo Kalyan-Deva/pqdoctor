@@ -1,0 +1,35 @@
+name: Fuzz
+
+# The mutation fuzzer in crates/pqdoctor/tests/fuzz.rs, longer than the 300 inputs per parser that
+# every `cargo test` runs: 60 seconds per parser, with a new seed each run. A failure prints the seed
+# and uploads the input that panicked; replay it with
+#   PQDOCTOR_FUZZ_SEED=<seed> cargo test -p pqdoctor --test fuzz -- --ignored
+
+on:
+  schedule:
+    - cron: "23 6 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PQDOCTOR_FUZZ_SECONDS: "60"
+      PQDOCTOR_FUZZ_SEED: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: echo "seed $PQDOCTOR_FUZZ_SEED"
+      - run: cargo test -p pqdoctor --locked --release --test fuzz -- --ignored --nocapture
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-inputs
+          path: target/fuzz-*.bin
+          if-no-files-found: ignore

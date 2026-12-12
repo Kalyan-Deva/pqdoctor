@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.5 (core) — 2026-12-12
+
+- **`cargo binstall pqdoctor`** installs the release binary for your platform (the same archives,
+  built and attested by GitHub Actions) instead of compiling. On Linux with glibc it takes the
+  static musl build.
+- **CodeQL** checks the Rust code and the workflows on every pull request and once a week; results
+  are under Security > Code scanning.
+- **OpenSSF Scorecard** rates the repository's security practices each week; the score is
+  public at scorecard.dev.
+- **The fuzzer runs longer every week:** 60 seconds per parser with a new seed each run, on top of
+  the 300 inputs per parser in every `cargo test`. A failure uploads the input and prints the seed
+  to replay it.
+- No change to what pqdoctor sends, finds or prints.
+
 ## 0.6.4 (core) — 2026-12-11
 
 - **On crates.io:** `cargo install pqdoctor` installs the core. Versions 0.1.0 to 0.4.0 there are
