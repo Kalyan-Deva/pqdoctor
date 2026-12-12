@@ -28,18 +28,18 @@ jobs:
       # One self-contained file on Windows: no Visual C++ runtime to install.
       RUSTFLAGS: ${{ contains(matrix.target, 'windows') && '-C target-feature=+crt-static' || '' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Tag matches the crate version
         run: |
           v=$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/pqdoctor/Cargo.toml | head -1)
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME but crates/pqdoctor is $v"; exit 1; }
           echo "VERSION=$v" >> "$GITHUB_ENV"
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: ${{ matrix.target }}
       - if: contains(matrix.target, 'linux-musl')
         run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-about
       - run: cargo build --locked --release -p pqdoctor --target "$TARGET"
@@ -55,7 +55,7 @@ jobs:
           cd dist
           if [ "$EXE" = pqdoctor.exe ]; then 7z a -bd -tzip "$n.zip" "$n" >/dev/null; else tar -czf "$n.tar.gz" "$n"; fi
           rm -rf "$n"; ls -l
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}
           path: dist/*
@@ -69,26 +69,32 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
       - run: cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - uses: actions/attest-build-provenance@v4
+      - id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: "dist/*.tar.gz, dist/*.zip"
       - name: Draft release with this version's changelog section
         env:
           GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
           v=${GITHUB_REF_NAME#v}
+          # The signed provenance (a Sigstore bundle) next to the archives, so it can be checked
+          # offline: gh attestation verify <file> --repo ... --bundle pqdoctor-core-<v>.sigstore.json
+          cp "$BUNDLE" "dist/pqdoctor-core-$v.sigstore.json"
           tr -d '\r' < CHANGELOG.md | awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} on && /^## / {exit} on' > raw.md
           [ -s raw.md ] || { echo "no '## $v' section in CHANGELOG.md"; exit 1; }
           {
             echo
             echo "Check a download with \`sha256sum -c SHA256SUMS.txt\`, and see how it was built with"
-            echo "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`."
+            echo "\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\` (add"
+            echo "\`--bundle pqdoctor-core-$v.sigstore.json\` to check against the signed provenance attached here)."
           } >> raw.md
           # A release page shows every newline, so join the changelog's wrapped lines back up.
           perl -0pe 's/(?<=[^\n])\n(?!\n|- |\z)[ \t]*/ /g; s/^\n+//' raw.md > notes.md
