@@ -1,0 +1,78 @@
+# cargo-fuzz (libFuzzer) targets for the parsers that read bytes from the network or text from a
+# file. Needs nightly:
+#   cargo install cargo-fuzz
+#   cargo +nightly fuzz run ssh -- -max_total_time=60
+# crates/pqdoctor/tests/fuzz.rs is the other fuzzer: no extra tools, runs in every `cargo test`.
+
+[package]
+name = "pqdoctor-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+pqdoctor = { path = "../crates/pqdoctor" }
+
+# Its own workspace: kept out of the main one, which builds on stable.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "tls_records"
+path = "fuzz_targets/tls_records.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "x509"
+path = "fuzz_targets/x509.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "quic"
+path = "fuzz_targets/quic.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dtls"
+path = "fuzz_targets/dtls.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ssh"
+path = "fuzz_targets/ssh.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dns"
+path = "fuzz_targets/dns.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "starttls"
+path = "fuzz_targets/starttls.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "text"
+path = "fuzz_targets/text.rs"
+test = false
+doc = false
+bench = false

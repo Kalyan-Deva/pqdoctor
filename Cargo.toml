@@ -1,5 +1,7 @@
 [workspace]
 members = ["crates/pqdoctor", "crates/pqdoctor-wasm"]
+# cargo-fuzz targets, built with nightly in their own workspace.
+exclude = ["fuzz"]
 resolver = "2"
 
 [profile.release]

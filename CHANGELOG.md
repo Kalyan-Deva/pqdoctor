@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Releases carry their signed provenance:** `pqdoctor-core-<version>.sigstore.json` next to the
+  archives, for `gh attestation verify <file> --repo Kalyan-Deva/pqdoctor --bundle <it>`.
+- **cargo-fuzz targets** in `fuzz/` (TLS records, certificates, QUIC, DTLS, SSH, DNS, STARTTLS,
+  text inputs), run for 60 seconds each every week next to the built-in fuzzer.
+- Every GitHub Action in the workflows is pinned to a commit.
+
 ## 0.6.5 (core) — 2026-12-12
 
 - **`cargo binstall pqdoctor`** installs the release binary for your platform (the same archives,
