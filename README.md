@@ -1,5 +1,9 @@
 # pqdoctor
 
+[![CI](https://github.com/Kalyan-Deva/pqdoctor/actions/workflows/ci.yml/badge.svg)](https://github.com/Kalyan-Deva/pqdoctor/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/pqdoctor.svg)](https://crates.io/crates/pqdoctor)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Kalyan-Deva/pqdoctor/badge)](https://scorecard.dev/viewer/?uri=github.com/Kalyan-Deva/pqdoctor)
+
 **Is this server post-quantum? If not, why not, and what's the one change that fixes it?**
 
 ![pqdoctor finds an nginx server that isn't post-quantum, finds the cause, fixes the config and verifies it](docs/demo/demo.gif)
@@ -63,7 +67,7 @@ There are two builds of the same command:
 
 | Build | Where | Licence | Commands |
 |---|---|---|---|
-| This repository (the core) | `cargo install pqdoctor`, or a binary from [GitHub Releases](https://github.com/Kalyan-Deva/pqdoctor/releases) | Apache-2.0 | everything under [Use](#use) |
+| This repository (the core) | `cargo install pqdoctor` (or `cargo binstall pqdoctor` for the release binary, no compiling), or a binary from [GitHub Releases](https://github.com/Kalyan-Deva/pqdoctor/releases) | Apache-2.0 | everything under [Use](#use) |
 | The full build | `npm install -g pqdoctor` (or `npx pqdoctor example.com`); the APT repository at https://apt.pqdoctor.com for Debian and Ubuntu (amd64, arm64) | free to use, under the pqdoctor binary licence (it ships with the package) | the core plus the commands in [What isn't in this repository](#what-isnt-in-this-repository) |
 
 The core's results, output formats and exit codes are the same in both builds.
